@@ -1,0 +1,49 @@
+[
+  {
+    "table": "stream_events",
+    "definition": {
+      "name": "stream_events",
+      "description": "MetroMart curated streaming event history",
+      "location": "s3://metromart-day7-deekshith-data-lake/curated/stream_events/",
+      "columns": [
+        {
+          "Name": "event_id",
+          "Type": "string"
+        },
+        {
+          "Name": "event_type",
+          "Type": "string"
+        },
+        {
+          "Name": "event_timestamp",
+          "Type": "timestamp"
+        },
+        {
+          "Name": "ingestion_time",
+          "Type": "timestamp"
+        },
+        {
+          "Name": "order_id",
+          "Type": "string"
+        },
+        {
+          "Name": "source",
+          "Type": "string"
+        },
+        {
+          "Name": "payload_json",
+          "Type": "string"
+        }
+      ],
+      "partition_keys": [
+        {
+          "Name": "event_date",
+          "Type": "date"
+        }
+      ]
+    },
+    "parquet_files": 0,
+    "partitions": [],
+    "status": "WAITING"
+  }
+]

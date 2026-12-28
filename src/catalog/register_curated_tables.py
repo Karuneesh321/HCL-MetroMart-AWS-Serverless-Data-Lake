@@ -19,14 +19,28 @@ def main():
         help="Apply table and partition registration"
     )
 
+    parser.add_argument(
+        "--definitions",
+        default="config/athena_table_definitions.json"
+    )
+
+    parser.add_argument(
+        "--plan-name",
+        default="glue_registration_plan.json"
+    )
+
     args = parser.parse_args()
+
+    if Path(args.plan_name).name != args.plan_name:
+        parser.error("--plan-name must be a filename")
+
 
     config = json.loads(
         Path("config/analytics_config.json").read_text()
     )["aws"]
 
     definitions = json.loads(
-        Path("config/athena_table_definitions.json").read_text()
+        Path(args.definitions).read_text()
     )
 
     session = boto3.Session(
@@ -110,7 +124,7 @@ def main():
         )
 
     report_path = Path(
-        "reports/testing/glue_registration_plan.json"
+        ('reports/testing/' + args.plan_name)
     )
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
