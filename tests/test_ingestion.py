@@ -1,3 +1,4 @@
+
 import json
 import pytest
 from datetime import datetime, timezone
@@ -105,3 +106,65 @@ def test_late_event_detection(tmp_path):
 
     assert result["status"] == "success"
     assert result["late_event"] is True
+
+
+def test_stream_event_time_and_ingestion_time(tmp_path):
+    storage, ledger = create_test_components(tmp_path)
+    simulator = StreamSimulator(storage, ledger)
+
+    event = {
+        "event_id": "EVT003",
+        "event_type": "ORDER_CREATED",
+        "event_time": datetime.now(timezone.utc).isoformat(),
+    }
+
+    result = simulator.ingest_event(event)
+
+    assert result["status"] == "success"
+
+    saved_event = json.loads(
+        (storage.events_path / "EVT003.json").read_text(encoding="utf-8")
+    )
+
+    assert saved_event["event_time"] == event["event_time"]
+    assert saved_event["event_timestamp"] == event["event_time"]
+    assert "ingestion_time" in saved_event
+
+
+def test_stream_nested_payload_preserved(tmp_path):
+    storage, ledger = create_test_components(tmp_path)
+    simulator = StreamSimulator(storage, ledger)
+
+    event = {
+        "event_id": "EVT004",
+        "event_type": "ORDER_CREATED",
+        "event_timestamp": datetime.now(timezone.utc).isoformat(),
+        "order_id": "ORD004",
+        "payload": {"quantity": 2, "amount": 500},
+    }
+
+    result = simulator.ingest_event(event)
+
+    assert result["status"] == "success"
+
+    saved_event = json.loads(
+        (storage.events_path / "EVT004.json").read_text(encoding="utf-8")
+    )
+
+    assert saved_event["payload"] == event["payload"]
+    assert saved_event["order_id"] == "ORD004"
+
+
+def test_stream_rejects_mismatched_timestamps(tmp_path):
+    storage, ledger = create_test_components(tmp_path)
+    simulator = StreamSimulator(storage, ledger)
+
+    event = {
+        "event_id": "EVT005",
+        "event_type": "ORDER_CREATED",
+        "event_time": "2026-12-28T10:00:00Z",
+        "event_timestamp": "2026-12-28T11:00:00Z",
+    }
+
+    with pytest.raises(ValueError, match="must match"):
+        simulator.ingest_event(event)
