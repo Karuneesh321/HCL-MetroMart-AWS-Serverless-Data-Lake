@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local ingestion test artifacts
+data/raw/test_orders.csv
+data/raw/orders/test_orders_v2.csv
+data/streaming/EVT001.json
+data/streaming/events/EVT002.json
+data/streaming/events/EVT_LATE_001.json
+data/state/ingestion_ledger.json
+data/synthetic/test_orders.csv
+data/synthetic/test_orders_v2.csv
