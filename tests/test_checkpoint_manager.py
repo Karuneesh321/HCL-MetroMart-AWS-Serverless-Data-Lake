@@ -1,3 +1,11 @@
+"""Unit tests for checkpoint persistence and input validation.
+
+Author: Karunesh Pandey
+Role: Lead Cloud Data Engineer
+Project: MetroMart – AWS Serverless Data Lake Platform
+Purpose: Verify checkpoint creation, updates, retrieval, and invalid inputs.
+"""
+
 import json
 from datetime import datetime, timezone
 

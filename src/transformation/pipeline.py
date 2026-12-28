@@ -1,6 +1,8 @@
 
 from pathlib import Path
 from uuid import uuid4
+import os
+import sys
 import pyarrow.parquet as pq
 
 from pyspark.sql import SparkSession
@@ -53,6 +55,7 @@ from src.transformation.input_resolver import (
 from src.transformation.safe_parquet_writer import (
     safe_incremental_write
 )
+from src.transformation.arrow_compat import dataframe_to_arrow
 
 
 # Dataset configuration
@@ -112,10 +115,15 @@ DATASETS = {
 # Create Spark session
 def create_spark_session():
 
+    # Spark 3.x selects the Python worker from this environment variable.
+    # Use the active interpreter so Windows app execution aliases are avoided.
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+
     spark = (
         SparkSession.builder
         .appName("MetroMart-Transformation")
         .master("local[2]")
+        .config("spark.pyspark.python", sys.executable)
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.session.timeZone", "UTC")
         .getOrCreate()
@@ -194,8 +202,8 @@ def process_dataset(
         )
 
     # 10. Prepare Arrow tables
-    curated_table = curated_df.toArrow()
-    quarantine_table = quarantine_df.toArrow()
+    curated_table = dataframe_to_arrow(curated_df)
+    quarantine_table = dataframe_to_arrow(quarantine_df)
 
     # 11. Write quarantine Parquet
     quarantine_path = (

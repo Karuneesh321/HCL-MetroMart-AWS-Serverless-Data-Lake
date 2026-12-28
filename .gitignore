@@ -43,6 +43,7 @@ htmlcov/
 .coverage
 .coverage.*
 .cache
+tests/pytest_output/
 nosetests.xml
 coverage.xml
 *.cover

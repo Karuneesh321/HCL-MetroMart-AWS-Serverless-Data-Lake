@@ -1,4 +1,10 @@
-"""Persistent, per-source pipeline checkpoints."""
+"""Persist per-source pipeline checkpoints safely.
+
+Author: Karunesh Pandey
+Role: Lead Cloud Data Engineer
+Project: MetroMart – AWS Serverless Data Lake Platform
+Purpose: Store source progress and run metadata using atomic JSON updates.
+"""
 
 from datetime import datetime, timezone
 import json
@@ -64,6 +70,11 @@ class CheckpointManager:
         updated_at = datetime.now(timezone.utc)
 
         data = self._load()
+        current = data.get(source)
+        if current is not None:
+            current_time = self._parse_timestamp(current["last_processed_timestamp"])
+            if processed_time < current_time:
+                return current
         data[source] = {
             "source": source,
             "last_processed_timestamp": processed_time.isoformat(),
