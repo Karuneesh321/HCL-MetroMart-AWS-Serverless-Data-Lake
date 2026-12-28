@@ -1,0 +1,5 @@
+order_id,expected_amount,paid_amount,amount_difference,reconciliation_status
+ORD001,950.00,950.00,0.00,MATCHED
+ORD002,580.00,580.00,0.00,MATCHED
+ORD003,900.00,0.00,900.00,UNPAID_ORDER
+ORD004,500.00,0.00,500.00,UNPAID_ORDER

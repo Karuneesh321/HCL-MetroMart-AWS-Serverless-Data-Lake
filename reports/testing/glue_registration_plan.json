@@ -70,9 +70,14 @@
         }
       ]
     },
-    "parquet_files": 0,
-    "partitions": [],
-    "status": "WAITING"
+    "parquet_files": 1,
+    "partitions": [
+      [
+        "2026-12-28",
+        "order_date=2026-12-28"
+      ]
+    ],
+    "status": "READY"
   },
   {
     "table": "payments",
@@ -113,9 +118,14 @@
         }
       ]
     },
-    "parquet_files": 0,
-    "partitions": [],
-    "status": "WAITING"
+    "parquet_files": 1,
+    "partitions": [
+      [
+        "2026-12-28",
+        "payment_date=2026-12-28"
+      ]
+    ],
+    "status": "READY"
   },
   {
     "table": "inventory_events",
@@ -156,9 +166,14 @@
         }
       ]
     },
-    "parquet_files": 0,
-    "partitions": [],
-    "status": "WAITING"
+    "parquet_files": 1,
+    "partitions": [
+      [
+        "2026-12-28",
+        "event_date=2026-12-28"
+      ]
+    ],
+    "status": "READY"
   },
   {
     "table": "delivery_events",
@@ -195,9 +210,14 @@
         }
       ]
     },
-    "parquet_files": 0,
-    "partitions": [],
-    "status": "WAITING"
+    "parquet_files": 1,
+    "partitions": [
+      [
+        "2026-12-28",
+        "event_date=2026-12-28"
+      ]
+    ],
+    "status": "READY"
   },
   {
     "table": "customers",
@@ -221,9 +241,9 @@
       ],
       "partition_keys": []
     },
-    "parquet_files": 0,
+    "parquet_files": 1,
     "partitions": [],
-    "status": "WAITING"
+    "status": "READY"
   },
   {
     "table": "data_quality",
@@ -287,8 +307,8 @@
       ],
       "partition_keys": []
     },
-    "parquet_files": 0,
+    "parquet_files": 1,
     "partitions": [],
-    "status": "WAITING"
+    "status": "READY"
   }
 ]
