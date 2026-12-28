@@ -1,0 +1,11 @@
+pandas
+numpy
+pyspark
+pyarrow
+duckdb
+streamlit
+plotly
+pytest
+cryptography
+python-dotenv
+pydantic

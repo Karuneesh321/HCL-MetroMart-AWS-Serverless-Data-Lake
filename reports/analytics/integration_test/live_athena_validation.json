@@ -1,0 +1,236 @@
+[
+  {
+    "query": "daily_sales",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "3b4ba4af-b2e5-4e5f-b6e3-4913d647b440",
+    "rows": 4,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 641,
+      "DataScannedInBytes": 897,
+      "TotalExecutionTimeInMillis": 758,
+      "QueryQueueTimeInMillis": 52,
+      "ServicePreProcessingTimeInMillis": 41,
+      "QueryPlanningTimeInMillis": 288,
+      "ServiceProcessingTimeInMillis": 24,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "net_revenue",
+        "actual": "2930.00",
+        "expected": "2930",
+        "passed": true
+      },
+      {
+        "metric": "quantity",
+        "actual": "11",
+        "expected": "11",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "query": "top_products",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "6e536389-e397-4452-9259-224ac0ae908e",
+    "rows": 4,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 843,
+      "DataScannedInBytes": 397,
+      "TotalExecutionTimeInMillis": 969,
+      "QueryQueueTimeInMillis": 56,
+      "ServicePreProcessingTimeInMillis": 45,
+      "QueryPlanningTimeInMillis": 401,
+      "ServiceProcessingTimeInMillis": 25,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "net_revenue",
+        "actual": "2930.00",
+        "expected": "2930",
+        "passed": true
+      },
+      {
+        "metric": "quantity",
+        "actual": "11",
+        "expected": "11",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "query": "payment_reconciliation",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "4c9bd15c-00c2-4eb5-86d0-dd3e6b456251",
+    "rows": 4,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 886,
+      "DataScannedInBytes": 609,
+      "TotalExecutionTimeInMillis": 1046,
+      "QueryQueueTimeInMillis": 86,
+      "ServicePreProcessingTimeInMillis": 50,
+      "QueryPlanningTimeInMillis": 389,
+      "ServiceProcessingTimeInMillis": 24,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "matched",
+        "actual": "2",
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "metric": "unpaid",
+        "actual": "2",
+        "expected": "2",
+        "passed": true
+      },
+      {
+        "metric": "total_rows",
+        "actual": "4",
+        "expected": "4",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "query": "inventory_analysis",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "a40b8f68-e78d-4f43-9b5c-36e28745d04c",
+    "rows": 3,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 558,
+      "DataScannedInBytes": 371,
+      "TotalExecutionTimeInMillis": 702,
+      "QueryQueueTimeInMillis": 56,
+      "ServicePreProcessingTimeInMillis": 42,
+      "QueryPlanningTimeInMillis": 249,
+      "ServiceProcessingTimeInMillis": 46,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "stock_in",
+        "actual": "110",
+        "expected": "110",
+        "passed": true
+      },
+      {
+        "metric": "stock_out",
+        "actual": "5",
+        "expected": "5",
+        "passed": true
+      },
+      {
+        "metric": "net_movement",
+        "actual": "105",
+        "expected": "105",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "query": "delivery_analysis",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "d273a7f2-a758-43b3-8397-0f820ecf93f9",
+    "rows": 4,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 737,
+      "DataScannedInBytes": 705,
+      "TotalExecutionTimeInMillis": 853,
+      "QueryQueueTimeInMillis": 50,
+      "ServicePreProcessingTimeInMillis": 43,
+      "QueryPlanningTimeInMillis": 425,
+      "ServiceProcessingTimeInMillis": 23,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "orders",
+        "actual": "4",
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "metric": "missing_delivery",
+        "actual": "2",
+        "expected": "2",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "query": "data_quality",
+    "execution_mode": "AWS",
+    "dataset": "synthetic_integration",
+    "status": "PASS",
+    "query_id": "2d15aa7d-de10-4d5a-8015-56cb72b560aa",
+    "rows": 5,
+    "statistics": {
+      "EngineExecutionTimeInMillis": 419,
+      "DataScannedInBytes": 1317,
+      "TotalExecutionTimeInMillis": 521,
+      "QueryQueueTimeInMillis": 57,
+      "ServicePreProcessingTimeInMillis": 29,
+      "QueryPlanningTimeInMillis": 71,
+      "ServiceProcessingTimeInMillis": 16,
+      "ResultReuseInformation": {
+        "ReusedPreviousResult": false
+      }
+    },
+    "validation": [
+      {
+        "metric": "input",
+        "actual": "34",
+        "expected": "34",
+        "passed": true
+      },
+      {
+        "metric": "accepted",
+        "actual": "16",
+        "expected": "16",
+        "passed": true
+      },
+      {
+        "metric": "rejected",
+        "actual": "13",
+        "expected": "13",
+        "passed": true
+      },
+      {
+        "metric": "duplicates",
+        "actual": "5",
+        "expected": "5",
+        "passed": true
+      },
+      {
+        "metric": "quarantined",
+        "actual": "18",
+        "expected": "18",
+        "passed": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+product_id,location_id,total_events,stock_in,stock_out,net_stock_movement,latest_event
+P001,LOC001,1,100,0,100,2026-12-28 09:00:00.000
+P002,LOC001,1,0,5,-5,2026-12-28 10:00:00.000
+P003,LOC002,1,10,0,10,2026-12-28 11:00:00.000
