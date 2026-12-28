@@ -1,0 +1,19 @@
+{
+  "test": "AWS Athena Connectivity",
+  "execution_mode": "AWS",
+  "timestamp": "2026-12-28T07:17:28.460720+00:00",
+  "query_id": "eaae6f17-6764-4366-aafc-29b0bea7280e",
+  "status": "PASS",
+  "bytes_scanned": 0,
+  "statistics": {
+    "EngineExecutionTimeInMillis": 172,
+    "DataScannedInBytes": 0,
+    "TotalExecutionTimeInMillis": 240,
+    "QueryQueueTimeInMillis": 41,
+    "ServicePreProcessingTimeInMillis": 12,
+    "ServiceProcessingTimeInMillis": 15,
+    "ResultReuseInformation": {
+      "ReusedPreviousResult": false
+    }
+  }
+}

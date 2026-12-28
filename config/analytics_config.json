@@ -1,0 +1,16 @@
+{
+  "execution_mode": "aws",
+  "aws": {
+    "region": "ap-south-1",
+    "profile": "metromart-analytics",
+    "bucket": "metromart-day7-deekshith-data-lake",
+    "database": "metromart_catalog",
+    "catalog": "AwsDataCatalog",
+    "workgroup": "primary",
+    "output_location": "s3://metromart-day7-deekshith-data-lake/athena-results/"
+  },
+  "athena": {
+    "poll_interval_seconds": 2,
+    "timeout_seconds": 120
+  }
+}

@@ -54,3 +54,31 @@ by installing botocore[crt].
 - Streamlit dashboard integration
 - Operational monitoring and reporting
 - End-to-end acceptance testing
+
+## Athena Query Execution Engine
+
+The Python Athena query engine supports:
+
+- Configuration-driven AWS connectivity.
+- Asynchronous query execution and status polling.
+- Query timeout and cancellation.
+- Query failure handling.
+- Paginated result retrieval.
+- Pandas DataFrame output.
+- Query execution statistics.
+- SQL file execution.
+
+### Live AWS Verification
+
+- Execution mode: Actual AWS Athena
+- IAM profile: metromart-analytics
+- Query status: SUCCEEDED
+- Smoke test data scanned: 0 bytes
+- Connectivity and result retrieval: PASS
+
+### Evidence
+
+- docs/Execution_Evidence/Deekshith/16_Athena_Query_Execution_Engine.png
+- reports/testing/athena_connectivity.json
+
+Business query validation remains pending curated dataset availability.
