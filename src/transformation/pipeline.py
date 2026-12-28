@@ -42,6 +42,10 @@ from src.transformation.quality_report import (
     generate_quality_report
 )
 
+from src.transformation.schema_validation import (
+    validate_schema
+)
+
 
 # Dataset configuration
 DATASETS = {
@@ -53,6 +57,7 @@ DATASETS = {
         "transform": transform_orders,
         "partition": "order_date"
     },
+
     "payments": {
         "file": "payments_batch.csv",
         "clean": clean_payments,
@@ -61,6 +66,7 @@ DATASETS = {
         "transform": transform_payments,
         "partition": "payment_date"
     },
+
     "inventory_events": {
         "file": "inventory_events.csv",
         "clean": clean_inventory,
@@ -69,6 +75,7 @@ DATASETS = {
         "transform": transform_inventory,
         "partition": "event_date"
     },
+
     "delivery_events": {
         "file": "delivery_events.csv",
         "clean": clean_delivery,
@@ -77,6 +84,7 @@ DATASETS = {
         "transform": transform_delivery,
         "partition": "event_date"
     },
+
     "customers": {
         "file": "customer_master.csv",
         "clean": clean_customers,
@@ -88,6 +96,7 @@ DATASETS = {
 }
 
 
+# Create Spark session
 def create_spark_session():
 
     spark = (
@@ -104,6 +113,7 @@ def create_spark_session():
     return spark
 
 
+# Common dataset processing pipeline
 def process_dataset(
     spark,
     source,
@@ -128,29 +138,32 @@ def process_dataset(
         .csv(str(input_path))
     )
 
-    # 2. Clean records
+    # 2. Validate input schema
+    raw_df = validate_schema(raw_df, source)
+
+    # 3. Clean records
     cleaned_df = config["clean"](raw_df)
 
-    # 3. Validate records
+    # 4. Validate records
     valid_df, rejected_df = config["validate"](
         cleaned_df
     )
 
-    # 4. Deduplicate records
+    # 5. Deduplicate records
     unique_df, duplicate_df = config["deduplicate"](
         valid_df
     )
 
-    # 5. Transform records
+    # 6. Transform records
     curated_df = config["transform"](unique_df)
 
-    # 6. Combine rejected and duplicate records
+    # 7. Combine rejected and duplicate records
     quarantine_df = rejected_df.unionByName(
         duplicate_df,
         allowMissingColumns=True
     )
 
-    # 7. Generate quality report
+    # 8. Generate quality report
     report = generate_quality_report(
         raw_df,
         curated_df,
@@ -160,17 +173,17 @@ def process_dataset(
         source=source
     )
 
-    # 8. Reconciliation quality gate
+    # 9. Reconciliation quality gate
     if report["reconciliation_status"] != "PASSED":
         raise RuntimeError(
             f"Reconciliation failed for {source}"
         )
 
-    # 9. Prepare Arrow tables
+    # 10. Prepare Arrow tables
     curated_table = curated_df.toArrow()
     quarantine_table = quarantine_df.toArrow()
 
-    # 10. Write curated Parquet
+    # 11. Write curated Parquet
     curated_path = (
         Path(output_root) / "curated" / source
     )
@@ -202,7 +215,7 @@ def process_dataset(
             compression="snappy"
         )
 
-    # 11. Write quarantine Parquet
+    # 12. Write quarantine Parquet
     quarantine_path = (
         Path(output_root)
         / "quarantine"
@@ -221,7 +234,7 @@ def process_dataset(
         compression="snappy"
     )
 
-    # 12. Display results
+    # 13. Display results
     print(f"\nDataset: {source}")
     print(f"Input: {report['input_count']}")
     print(f"Accepted: {report['accepted_count']}")
@@ -286,7 +299,7 @@ def run_all_datasets(
 
     try:
 
-        # Verify all required inputs are available
+        # Check required input files
         missing_files = [
             config["file"]
             for config in DATASETS.values()
@@ -300,6 +313,7 @@ def run_all_datasets(
                 f"Missing input files: {missing_files}"
             )
 
+        # Process all datasets
         for source, config in DATASETS.items():
 
             input_path = (
@@ -314,6 +328,7 @@ def run_all_datasets(
                 output_root
             )
 
+        # Display final summary
         print("\n========== FINAL SUMMARY ==========")
 
         for source, report in reports.items():
