@@ -306,6 +306,14 @@ def validate_stream_events(df):
             "; ",
 
             F.col("input_error"),
+            F.when(
+            (
+                F.col("raw_event_time").isNotNull()
+        |       F.col("payload_json").isNotNull()
+            )
+            & F.col("raw_ingestion_time").isNull(),
+            "MISSING_INGESTION_TIME"
+            ),
 
             F.when(
                 F.col("_corrupt_record").isNotNull(),

@@ -271,15 +271,7 @@ and technical documentation.
 Shared initial batch curated outputs and schema information
 for downstream catalog and analytics integration.
 
-## 14. Conclusion
 
-The local transformation module successfully processes five
-batch datasets and streaming JSON events. All 38 automated
-tests passed across the individual test suites, with
-successful record count reconciliation on synthetic data.
-
-Final end-to-end integration and production-scale validation
-remain pending.
 ## Streaming Contract and Incremental Processing Enhancement
 
 ### Implemented Enhancements
@@ -319,3 +311,21 @@ remain pending.
 - Streaming events remain separate from business datasets to prevent double counting.
 - Actual ingestion compatibility, event-specific validation rules and business dataset update rules require coordinated integration testing.
 - Record-count reconciliation does not independently guarantee successful curated publishing.
+## Mandatory Ingestion Timestamp Enforcement
+
+- Ingestion timestamps are mandatory for identifiable canonical streaming events.
+- Missing, null, empty and whitespace-only canonical ingestion timestamps are rejected.
+- Invalid timestamps and timestamps without timezone information are rejected.
+- Valid timezone offsets are normalized to UTC.
+- Legacy flat events retain null ingestion timestamps when historical values are unavailable.
+- Original ingestion timestamps remain preserved during replay.
+- Newly ingested events must follow the canonical format at the ingestion layer.
+
+### Updated Test Results
+
+- Existing regression tests: 114 passed.
+- Additional ingestion timestamp enforcement tests: 12 passed.
+- Combined regression suite: 126 passed.
+- Failed tests: 0.
+
+The approved curated schema remains unchanged.
