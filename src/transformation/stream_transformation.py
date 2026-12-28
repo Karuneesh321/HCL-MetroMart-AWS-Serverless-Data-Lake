@@ -15,6 +15,7 @@ from pyspark.sql.types import (
 )
 
 from src.transformation.pipeline import create_spark_session
+from src.transformation.arrow_compat import dataframe_to_arrow
 from src.transformation.quality_report import generate_quality_report
 from src.transformation.safe_parquet_writer import (
     safe_incremental_write
@@ -618,8 +619,8 @@ def run_stream_pipeline(
             )
 
         # Convert to Arrow
-        curated_table = curated_df.toArrow()
-        quarantine_table = quarantine_df.toArrow()
+        curated_table = dataframe_to_arrow(curated_df)
+        quarantine_table = dataframe_to_arrow(quarantine_df)
 
         # Write quarantine output
         quarantine_path = (

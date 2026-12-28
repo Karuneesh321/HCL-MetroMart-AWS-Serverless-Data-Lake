@@ -1,3 +1,11 @@
+"""Unit tests for the watermark manager.
+
+Author: Karunesh Pandey
+Role: Lead Cloud Data Engineer
+Project: MetroMart – AWS Serverless Data Lake Platform
+Purpose: Verify creation and monotonic watermark updates.
+"""
+
 from datetime import datetime, timezone
 
 from src.orchestration.watermark_manager import WatermarkManager

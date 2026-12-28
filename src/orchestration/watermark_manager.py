@@ -1,6 +1,16 @@
+"""Persist per-source watermarks for incremental processing.
+
+Author: Karunesh Pandey
+Role: Lead Cloud Data Engineer
+Project: MetroMart – AWS Serverless Data Lake Platform
+Purpose: Store and retrieve source watermarks with UTC normalization.
+"""
+
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import os
+import tempfile
 
 
 class WatermarkManager:
@@ -12,14 +22,36 @@ class WatermarkManager:
             self._save({})
 
     def _load(self):
-        with self.state_file.open("r", encoding="utf-8") as file:
-            return json.load(file)
+        try:
+            with self.state_file.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+        except FileNotFoundError:
+            return {}
+        except (json.JSONDecodeError, OSError) as error:
+            raise ValueError(f"Watermark state is unreadable: {self.state_file}") from error
+        if not isinstance(data, dict):
+            raise ValueError("Watermark state must be a JSON object")
+        return data
 
     def _save(self, data):
-        with self.state_file.open("w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4)
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.state_file.parent,
+                prefix=f".{self.state_file.name}.", suffix=".tmp", delete=False,
+            ) as file:
+                temporary_path = Path(file.name)
+                json.dump(data, file, indent=4)
+                file.flush()
+                os.fsync(file.fileno())
+            os.replace(temporary_path, self.state_file)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
 
     def get_watermark(self, source):
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError("Source cannot be empty")
         return self._load().get(source)
 
     def update_watermark(self, source, timestamp):
