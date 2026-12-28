@@ -2,7 +2,6 @@
 from pathlib import Path
 from uuid import uuid4
 
-import shutil
 import pyarrow.parquet as pq
 
 from pyspark.sql import functions as F
@@ -16,8 +15,12 @@ from src.transformation.pipeline import create_spark_session
 from src.transformation.deduplication import deduplicate_records
 from src.transformation.quality_report import generate_quality_report
 
+from src.transformation.safe_parquet_writer import (
+    safe_incremental_write
+)
 
-# Confirmed streaming event schema
+
+# Current streaming event schema
 STREAM_SCHEMA = StructType([
     StructField("event_id", StringType(), True),
     StructField("event_type", StringType(), True),
@@ -32,6 +35,7 @@ STREAM_SCHEMA = StructType([
 def clean_stream_events(df):
 
     for column in ["event_id", "order_id"]:
+
         df = df.withColumn(
             column,
             F.trim(F.col(column))
@@ -154,15 +158,17 @@ def run_stream_pipeline(
     input_directory = Path(input_path)
 
     if not input_directory.is_dir():
+
         raise FileNotFoundError(
             f"Streaming folder not found: {input_path}"
         )
 
-    json_files = list(
+    json_files = sorted(
         input_directory.glob("*.json")
     )
 
     if not json_files:
+
         raise FileNotFoundError(
             f"No JSON events found in {input_path}"
         )
@@ -175,6 +181,8 @@ def run_stream_pipeline(
 
         print("\nProcessing streaming events")
         print(f"Run ID: {run_id}")
+        print(f"Input directory: {input_directory}")
+        print(f"JSON files found: {len(json_files)}")
 
         # Read individual multiline JSON files
         raw_df = (
@@ -227,7 +235,9 @@ def run_stream_pipeline(
             source="stream_events"
         )
 
+        # Reconciliation quality gate
         if report["reconciliation_status"] != "PASSED":
+
             raise RuntimeError(
                 "Streaming reconciliation failed"
             )
@@ -236,39 +246,7 @@ def run_stream_pipeline(
         curated_table = curated_df.toArrow()
         quarantine_table = quarantine_df.toArrow()
 
-        # Curated output
-        curated_path = (
-            Path(output_root)
-            / "curated"
-            / "stream_events"
-        )
-
-        if curated_path.exists():
-            shutil.rmtree(curated_path)
-
-        curated_path.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        if curated_table.num_rows > 0:
-
-            pq.write_to_dataset(
-                curated_table,
-                root_path=str(curated_path),
-                partition_cols=["event_date"],
-                compression="snappy"
-            )
-
-        else:
-
-            pq.write_table(
-                curated_table,
-                str(curated_path / "data.parquet"),
-                compression="snappy"
-            )
-
-        # Quarantine output
+        # Write quarantine output
         quarantine_path = (
             Path(output_root)
             / "quarantine"
@@ -287,6 +265,20 @@ def run_stream_pipeline(
             compression="snappy"
         )
 
+        # Safely publish incremental curated events
+        curated_path = (
+            Path(output_root)
+            / "curated"
+            / "stream_events"
+        )
+
+        write_result = safe_incremental_write(
+            table=curated_table,
+            output_path=curated_path,
+            business_key="event_id",
+            partition="event_date"
+        )
+
         # Final summary
         print("\n===== STREAMING SUMMARY =====")
         print(f"Input: {report['input_count']}")
@@ -294,6 +286,29 @@ def run_stream_pipeline(
         print(f"Rejected: {report['rejected_count']}")
         print(f"Duplicates: {report['duplicate_count']}")
         print(f"Reconciliation: {report['reconciliation_status']}")
+
+        print("\nIncremental publishing results:")
+
+        print(
+            f"Existing events: "
+            f"{write_result['existing_count']}"
+        )
+
+        print(
+            f"New events inserted: "
+            f"{write_result['inserted_count']}"
+        )
+
+        print(
+            f"Identical replays: "
+            f"{write_result['replayed_count']}"
+        )
+
+        print(
+            f"Total curated events: "
+            f"{write_result['final_count']}"
+        )
+
         print(f"Curated path: {curated_path}")
         print(f"Quarantine path: {quarantine_path}")
 
@@ -304,6 +319,7 @@ def run_stream_pipeline(
     finally:
 
         if raw_df is not None:
+
             raw_df.unpersist()
 
         spark.stop()

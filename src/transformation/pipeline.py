@@ -1,7 +1,6 @@
 
 from pathlib import Path
 from uuid import uuid4
-import shutil
 import pyarrow.parquet as pq
 
 from pyspark.sql import SparkSession
@@ -46,6 +45,15 @@ from src.transformation.schema_validation import (
     validate_schema
 )
 
+from src.transformation.input_resolver import (
+    resolve_input_path,
+    resolve_all_inputs
+)
+
+from src.transformation.safe_parquet_writer import (
+    safe_incremental_write
+)
+
 
 # Dataset configuration
 DATASETS = {
@@ -55,7 +63,8 @@ DATASETS = {
         "validate": validate_orders,
         "deduplicate": deduplicate_orders,
         "transform": transform_orders,
-        "partition": "order_date"
+        "partition": "order_date",
+        "business_key": "order_id"
     },
 
     "payments": {
@@ -64,7 +73,8 @@ DATASETS = {
         "validate": validate_payments,
         "deduplicate": deduplicate_payments,
         "transform": transform_payments,
-        "partition": "payment_date"
+        "partition": "payment_date",
+        "business_key": "payment_id"
     },
 
     "inventory_events": {
@@ -73,7 +83,8 @@ DATASETS = {
         "validate": validate_inventory,
         "deduplicate": deduplicate_inventory,
         "transform": transform_inventory,
-        "partition": "event_date"
+        "partition": "event_date",
+        "business_key": "event_id"
     },
 
     "delivery_events": {
@@ -82,7 +93,8 @@ DATASETS = {
         "validate": validate_delivery,
         "deduplicate": deduplicate_delivery,
         "transform": transform_delivery,
-        "partition": "event_date"
+        "partition": "event_date",
+        "business_key": "event_id"
     },
 
     "customers": {
@@ -91,7 +103,8 @@ DATASETS = {
         "validate": validate_customers,
         "deduplicate": deduplicate_customers,
         "transform": transform_customers,
-        "partition": None
+        "partition": None,
+        "business_key": "customer_id"
     }
 }
 
@@ -125,8 +138,9 @@ def process_dataset(
     config = DATASETS[source]
 
     print(f"\nProcessing dataset: {source}")
+    print(f"Input path: {input_path}")
 
-    if not Path(input_path).exists():
+    if not Path(input_path).is_file():
         raise FileNotFoundError(
             f"Input file not found: {input_path}"
         )
@@ -183,39 +197,7 @@ def process_dataset(
     curated_table = curated_df.toArrow()
     quarantine_table = quarantine_df.toArrow()
 
-    # 11. Write curated Parquet
-    curated_path = (
-        Path(output_root) / "curated" / source
-    )
-
-    if curated_path.exists():
-        shutil.rmtree(curated_path)
-
-    curated_path.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    partition = config["partition"]
-
-    if partition and curated_table.num_rows > 0:
-
-        pq.write_to_dataset(
-            curated_table,
-            root_path=str(curated_path),
-            partition_cols=[partition],
-            compression="snappy"
-        )
-
-    else:
-
-        pq.write_table(
-            curated_table,
-            str(curated_path / "data.parquet"),
-            compression="snappy"
-        )
-
-    # 12. Write quarantine Parquet
+    # 11. Write quarantine Parquet
     quarantine_path = (
         Path(output_root)
         / "quarantine"
@@ -234,6 +216,18 @@ def process_dataset(
         compression="snappy"
     )
 
+    # 12. Safely publish incremental curated data
+    curated_path = (
+        Path(output_root) / "curated" / source
+    )
+
+    write_result = safe_incremental_write(
+        table=curated_table,
+        output_path=curated_path,
+        business_key=config["business_key"],
+        partition=config["partition"]
+    )
+
     # 13. Display results
     print(f"\nDataset: {source}")
     print(f"Input: {report['input_count']}")
@@ -242,6 +236,29 @@ def process_dataset(
     print(f"Duplicates: {report['duplicate_count']}")
     print(f"Quality score: {report['quality_score_percent']}%")
     print(f"Reconciliation: {report['reconciliation_status']}")
+
+    print("\nIncremental publishing results:")
+
+    print(
+        f"Existing records: "
+        f"{write_result['existing_count']}"
+    )
+
+    print(
+        f"New records inserted: "
+        f"{write_result['inserted_count']}"
+    )
+
+    print(
+        f"Identical replays: "
+        f"{write_result['replayed_count']}"
+    )
+
+    print(
+        f"Total curated records: "
+        f"{write_result['final_count']}"
+    )
+
     print(f"Curated path: {curated_path}")
     print(f"Quarantine path: {quarantine_path}")
 
@@ -253,17 +270,27 @@ def process_dataset(
             .collect()[0][0]
         )
 
-        print(f"Total net amount: {total_net_amount}")
+        print(
+            f"Current batch net amount: "
+            f"{total_net_amount}"
+        )
 
     return report
 
 
 # Run an individual dataset
 def run_pipeline(
-    input_path="data/raw/orders_batch.csv",
+    input_path=None,
     source="orders",
     output_root="data"
 ):
+
+    if input_path is None:
+
+        input_path = resolve_input_path(
+            "data/raw",
+            source
+        )
 
     run_id = uuid4().hex
     spark = create_spark_session()
@@ -292,6 +319,8 @@ def run_all_datasets(
     output_root="data"
 ):
 
+    resolved_inputs = resolve_all_inputs(input_dir)
+
     run_id = uuid4().hex
     spark = create_spark_session()
 
@@ -299,31 +328,12 @@ def run_all_datasets(
 
     try:
 
-        # Check required input files
-        missing_files = [
-            config["file"]
-            for config in DATASETS.values()
-            if not (
-                Path(input_dir) / config["file"]
-            ).exists()
-        ]
-
-        if missing_files:
-            raise FileNotFoundError(
-                f"Missing input files: {missing_files}"
-            )
-
-        # Process all datasets
-        for source, config in DATASETS.items():
-
-            input_path = (
-                Path(input_dir) / config["file"]
-            )
+        for source in DATASETS:
 
             reports[source] = process_dataset(
                 spark,
                 source,
-                input_path,
+                resolved_inputs[source],
                 run_id,
                 output_root
             )
