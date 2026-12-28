@@ -43,6 +43,7 @@ htmlcov/
 .coverage
 .coverage.*
 .cache
+tests/pytest_output/
 nosetests.xml
 coverage.xml
 *.cover
@@ -222,6 +223,26 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+*.pem
+
+# macOS
+.DS_Store
+
+# Streamlit secrets
+.streamlit/secrets.toml
 # Local ingestion test artifacts
 data/raw/test_orders.csv
 data/raw/orders/test_orders_v2.csv
@@ -231,3 +252,6 @@ data/streaming/events/EVT_LATE_001.json
 data/state/ingestion_ledger.json
 data/synthetic/test_orders.csv
 data/synthetic/test_orders_v2.csv
+
+# AWS credential exports
+*_credentials.csv

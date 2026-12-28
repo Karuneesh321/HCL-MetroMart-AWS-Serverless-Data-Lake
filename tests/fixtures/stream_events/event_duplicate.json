@@ -1,0 +1,7 @@
+{
+    "event_id": "EVT001",
+    "event_type": "ORDER_CREATED",
+    "event_timestamp": "2026-12-28T10:30:00Z",
+    "order_id": "ORD001",
+    "source": "web"
+}

@@ -1,0 +1,7 @@
+customer_id,city,customer_segment,email
+C001,Bengaluru,Premium,c001@example.com
+C002,Mysuru,Regular,c002@example.com
+C003,Chennai,Premium,c003@example.com
+C001,Bengaluru,Premium,c001@example.com
+,Mumbai,Regular,c004@example.com
+C005,,Regular,c005@example.com

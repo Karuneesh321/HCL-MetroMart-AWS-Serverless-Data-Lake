@@ -1,0 +1,5 @@
+{
+    "event_id": "EVT004",
+    "event_type": "ORDER_CREATED",
+    "event_timestamp": "invalid-date"
+}

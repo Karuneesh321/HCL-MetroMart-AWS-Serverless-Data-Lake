@@ -1,0 +1,258 @@
+[
+  {
+    "name": "orders",
+    "description": "MetroMart curated orders dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/orders/",
+    "columns": [
+      {
+        "Name": "order_id",
+        "Type": "string"
+      },
+      {
+        "Name": "customer_id",
+        "Type": "string"
+      },
+      {
+        "Name": "product_id",
+        "Type": "string"
+      },
+      {
+        "Name": "channel",
+        "Type": "string"
+      },
+      {
+        "Name": "order_timestamp",
+        "Type": "timestamp"
+      },
+      {
+        "Name": "quantity",
+        "Type": "int"
+      },
+      {
+        "Name": "unit_price",
+        "Type": "decimal(18,2)"
+      },
+      {
+        "Name": "discount",
+        "Type": "decimal(18,2)"
+      },
+      {
+        "Name": "order_status",
+        "Type": "string"
+      },
+      {
+        "Name": "gross_amount",
+        "Type": "decimal(20,2)"
+      },
+      {
+        "Name": "net_amount",
+        "Type": "decimal(20,2)"
+      },
+      {
+        "Name": "year",
+        "Type": "int"
+      },
+      {
+        "Name": "month",
+        "Type": "int"
+      },
+      {
+        "Name": "day",
+        "Type": "int"
+      }
+    ],
+    "partition_keys": [
+      {
+        "Name": "order_date",
+        "Type": "date"
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "description": "MetroMart curated payments dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/payments/",
+    "columns": [
+      {
+        "Name": "payment_id",
+        "Type": "string"
+      },
+      {
+        "Name": "order_id",
+        "Type": "string"
+      },
+      {
+        "Name": "payment_timestamp",
+        "Type": "timestamp"
+      },
+      {
+        "Name": "payment_amount",
+        "Type": "decimal(18,2)"
+      },
+      {
+        "Name": "payment_status",
+        "Type": "string"
+      },
+      {
+        "Name": "payment_method",
+        "Type": "string"
+      }
+    ],
+    "partition_keys": [
+      {
+        "Name": "payment_date",
+        "Type": "date"
+      }
+    ]
+  },
+  {
+    "name": "inventory_events",
+    "description": "MetroMart curated inventory_events dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/inventory_events/",
+    "columns": [
+      {
+        "Name": "event_id",
+        "Type": "string"
+      },
+      {
+        "Name": "product_id",
+        "Type": "string"
+      },
+      {
+        "Name": "event_timestamp",
+        "Type": "timestamp"
+      },
+      {
+        "Name": "location_id",
+        "Type": "string"
+      },
+      {
+        "Name": "stock_change",
+        "Type": "int"
+      },
+      {
+        "Name": "event_type",
+        "Type": "string"
+      }
+    ],
+    "partition_keys": [
+      {
+        "Name": "event_date",
+        "Type": "date"
+      }
+    ]
+  },
+  {
+    "name": "delivery_events",
+    "description": "MetroMart curated delivery_events dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/delivery_events/",
+    "columns": [
+      {
+        "Name": "event_id",
+        "Type": "string"
+      },
+      {
+        "Name": "order_id",
+        "Type": "string"
+      },
+      {
+        "Name": "event_timestamp",
+        "Type": "timestamp"
+      },
+      {
+        "Name": "delivery_status",
+        "Type": "string"
+      },
+      {
+        "Name": "location_id",
+        "Type": "string"
+      }
+    ],
+    "partition_keys": [
+      {
+        "Name": "event_date",
+        "Type": "date"
+      }
+    ]
+  },
+  {
+    "name": "customers",
+    "description": "MetroMart curated customers dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/customers/",
+    "columns": [
+      {
+        "Name": "customer_id",
+        "Type": "string"
+      },
+      {
+        "Name": "city",
+        "Type": "string"
+      },
+      {
+        "Name": "customer_segment",
+        "Type": "string"
+      }
+    ],
+    "partition_keys": []
+  },
+  {
+    "name": "data_quality",
+    "description": "MetroMart curated data_quality dataset",
+    "location": "s3://metromart-day7-deekshith-data-lake/curated/data_quality/",
+    "columns": [
+      {
+        "Name": "run_id",
+        "Type": "string"
+      },
+      {
+        "Name": "source",
+        "Type": "string"
+      },
+      {
+        "Name": "timestamp",
+        "Type": "string"
+      },
+      {
+        "Name": "input_count",
+        "Type": "bigint"
+      },
+      {
+        "Name": "accepted_count",
+        "Type": "bigint"
+      },
+      {
+        "Name": "rejected_count",
+        "Type": "bigint"
+      },
+      {
+        "Name": "duplicate_count",
+        "Type": "bigint"
+      },
+      {
+        "Name": "total_quarantined",
+        "Type": "bigint"
+      },
+      {
+        "Name": "quality_score_percent",
+        "Type": "double"
+      },
+      {
+        "Name": "rejection_rate_percent",
+        "Type": "double"
+      },
+      {
+        "Name": "reconciliation_difference",
+        "Type": "bigint"
+      },
+      {
+        "Name": "reconciliation_status",
+        "Type": "string"
+      },
+      {
+        "Name": "rejection_breakdown",
+        "Type": "map<string,bigint>"
+      }
+    ],
+    "partition_keys": []
+  }
+]
