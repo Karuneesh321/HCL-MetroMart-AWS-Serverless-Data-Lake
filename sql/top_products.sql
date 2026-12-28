@@ -2,7 +2,7 @@ WITH product_summary AS (
     SELECT
         product_id,
         SUM(quantity) AS total_quantity,
-        ROUND(SUM(net_sales), 2) AS total_net_sales
+        ROUND(SUM(net_amount), 2) AS total_net_sales
     FROM metromart_catalog.orders
     WHERE UPPER(order_status) NOT IN ('CANCELLED', 'RETURNED')
     GROUP BY product_id

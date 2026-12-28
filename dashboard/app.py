@@ -430,7 +430,7 @@ def render_quality(df):
                     color_discrete_sequence=PALETTE))
     with b:
         plot(px.bar(df,x="source_name",y="freshness_minutes",color="run_id",barmode="group",
-                    title="Freshness by source and run",labels={"source_name":"Source","freshness_minutes":"Minutes","run_id":"Run"},
+                    title="Quality report freshness by source and run",labels={"source_name":"Source","freshness_minutes":"Minutes","run_id":"Run"},
                     color_discrete_sequence=PALETTE))
     return df
 
@@ -456,7 +456,7 @@ DESCRIPTIONS = {
     "Payment Reconciliation":"Identify unpaid orders, unmatched payments and amount mismatches.",
     "Inventory Movement":"Track inbound, outbound and net stock movement by product and location.",
     "Delivery Performance":"Latest delivery status, open-order ageing and missing events.",
-    "Data Quality & Freshness":"Run-level and source-level quality, rejection and freshness indicators.",
+    "Data Quality & Freshness":"Run-level quality, rejected records and quality report freshness.",
 }
 
 

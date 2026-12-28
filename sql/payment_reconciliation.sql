@@ -1,7 +1,7 @@
 WITH order_summary AS (
     SELECT
         order_id,
-        SUM(net_sales) AS expected_amount
+        SUM(net_amount) AS expected_amount
     FROM metromart_catalog.orders
     WHERE UPPER(order_status) NOT IN ('CANCELLED', 'RETURNED')
     GROUP BY order_id

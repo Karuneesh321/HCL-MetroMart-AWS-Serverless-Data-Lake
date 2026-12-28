@@ -1,18 +1,20 @@
 SELECT
     run_id,
-    source_name,
-    total_records,
-    valid_records,
-    rejected_records,
-    ROUND(
-        100.0 * valid_records /
-        NULLIF(total_records, 0), 2
-    ) AS quality_percentage,
-    latest_event_timestamp,
+    source AS source_name,
+    input_count AS total_records,
+    accepted_count AS valid_records,
+    rejected_count AS rejected_records,
+    duplicate_count AS duplicate_records,
+    total_quarantined AS quarantined_records,
+    ROUND(quality_score_percent, 2)
+        AS quality_percentage,
+    "timestamp" AS report_timestamp,
     DATE_DIFF(
         'minute',
-        CAST(latest_event_timestamp AS TIMESTAMP),
-        CAST(current_timestamp AS TIMESTAMP)
-    ) AS freshness_minutes
+        TRY(FROM_ISO8601_TIMESTAMP("timestamp")),
+        current_timestamp
+    ) AS freshness_minutes,
+    reconciliation_difference,
+    reconciliation_status
 FROM metromart_catalog.data_quality
 ORDER BY run_id DESC, source_name;

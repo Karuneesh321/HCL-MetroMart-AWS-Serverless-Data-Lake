@@ -49,3 +49,29 @@ Contributor: Deekshith R
 ## Evidence
 
 docs/Execution_Evidence/Deekshith/19_Athena_SQL_Query_Implementation.png
+
+## Confirmed Curated Schema Integration
+
+The analytics implementation has been aligned with
+the transformation team's confirmed data contract.
+
+- Orders use net_amount DECIMAL(20,2).
+- Dashboard output aliases remain unchanged.
+- Orders partitioned by order_date.
+- Payments partitioned by payment_date.
+- Inventory and delivery partitioned by event_date.
+- Customers are unpartitioned and exclude email.
+- Quality JSON reports are converted to Snappy Parquet.
+- Rejected and duplicate record counts are tracked separately.
+- Current freshness calculation measures report freshness.
+- Source-event freshness requires upstream watermark data.
+
+Glue table definitions:
+config/athena_table_definitions.json
+
+Quality report conversion:
+src/catalog/prepare_quality_parquet.py
+
+Live registration and business query validation
+remain pending delivery and inspection of the
+actual curated Parquet datasets.
