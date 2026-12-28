@@ -280,3 +280,42 @@ successful record count reconciliation on synthetic data.
 
 Final end-to-end integration and production-scale validation
 remain pending.
+## Streaming Contract and Incremental Processing Enhancement
+
+### Implemented Enhancements
+
+- Aligned streaming transformation with the approved eight-column Glue Catalog schema.
+- Supported canonical and legacy JSON event formats.
+- Normalized event timestamps to UTC.
+- Extracted nested order identifiers and serialized payloads into `payload_json`.
+- Preserved original event timestamps and first ingestion timestamps during replay.
+- Implemented controlled schema evolution for historical Parquet datasets.
+- Prevented duplicate insertion and conflicting historical event updates.
+- Preserved historical partitions while accepting late-arriving events.
+- Implemented staged Parquet publishing and failure recovery.
+- Rejected sensitive email fields within streaming payloads.
+
+### Testing and Validation
+
+| Test Category | Passed |
+|---|---:|
+| Batch Transformation | 20 |
+| Schema Validation | 6 |
+| Streaming Transformation | 12 |
+| Safe Parquet Writer | 6 |
+| Input Resolution | 8 |
+| Incremental Writer | 10 |
+| Incremental Integration | 8 |
+| Streaming Schema Evolution | 10 |
+| Streaming Contract | 23 |
+| Migration and Failure Recovery | 11 |
+| **Total** | **114** |
+
+### Current Limitations
+
+- Processing and recovery have been validated in a local simulation environment.
+- Incremental publishing currently uses a merged snapshot rather than distributed partition-level updates.
+- Concurrent writes and AWS-level transactional recovery are not yet verified.
+- Streaming events remain separate from business datasets to prevent double counting.
+- Actual ingestion compatibility, event-specific validation rules and business dataset update rules require coordinated integration testing.
+- Record-count reconciliation does not independently guarantee successful curated publishing.

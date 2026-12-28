@@ -1,13 +1,18 @@
-import pyarrow as pa
-import pyarrow.dataset as ds
+
 from pathlib import Path
 from uuid import uuid4
 
 import shutil
+import pyarrow as pa
+import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 
 
-def safe_write_parquet(table, output_path, partition=None):
+def safe_write_parquet(
+    table,
+    output_path,
+    partition=None
+):
     """
     Safely publish a complete curated dataset snapshot.
 
@@ -60,6 +65,7 @@ def safe_write_parquet(table, output_path, partition=None):
         )
 
         if not parquet_files:
+
             raise RuntimeError(
                 "No Parquet files generated"
             )
@@ -70,12 +76,14 @@ def safe_write_parquet(table, output_path, partition=None):
         )
 
         if written_count != table.num_rows:
+
             raise RuntimeError(
                 "Parquet record count validation failed"
             )
 
         # 3. Preserve existing curated output
         if output_path.exists():
+
             output_path.rename(backup_path)
 
         # 4. Publish validated replacement
@@ -86,6 +94,7 @@ def safe_write_parquet(table, output_path, partition=None):
         except Exception:
 
             if backup_path.exists():
+
                 backup_path.rename(output_path)
 
             raise
@@ -94,18 +103,23 @@ def safe_write_parquet(table, output_path, partition=None):
 
         # Remove incomplete staging data
         if staging_path.exists():
+
             shutil.rmtree(staging_path)
 
     # 5. Remove backup after successful publishing
     if backup_path.exists():
 
         try:
+
             shutil.rmtree(backup_path)
 
         except OSError:
+
             print(f"Backup retained: {backup_path}")
 
-    print(f"Safe Parquet publishing completed: {output_path}")
+    print(
+        f"Safe Parquet publishing completed: {output_path}"
+    )
 
     return {
         "status": "SUCCESS",
@@ -113,30 +127,165 @@ def safe_write_parquet(table, output_path, partition=None):
         "output_path": str(output_path)
     }
 
+
+def align_existing_schema(
+    existing_table,
+    incoming_schema,
+    allowed_new_columns=None
+):
+    """
+    Support explicitly approved nullable column additions.
+
+    Unexpected columns, missing required columns and
+    incompatible data types are rejected.
+    """
+
+    allowed_new_columns = set(
+        allowed_new_columns or []
+    )
+
+    existing_columns = set(
+        existing_table.column_names
+    )
+
+    incoming_columns = set(
+        incoming_schema.names
+    )
+
+    unexpected_columns = (
+        existing_columns - incoming_columns
+    )
+
+    missing_columns = (
+        incoming_columns - existing_columns
+    )
+
+    if unexpected_columns:
+
+        raise ValueError(
+            "Unexpected existing curated columns: "
+            f"{sorted(unexpected_columns)}"
+        )
+
+    unsupported_missing = (
+        missing_columns - allowed_new_columns
+    )
+
+    if unsupported_missing:
+
+        raise ValueError(
+            "Existing curated schema does not "
+            "match incoming schema. Missing columns: "
+            f"{sorted(unsupported_missing)}"
+        )
+
+    # Add approved nullable columns to legacy records
+    for column in sorted(missing_columns):
+
+        field = incoming_schema.field(column)
+
+        if not field.nullable:
+
+            raise ValueError(
+                f"Cannot add non-nullable column: {column}"
+            )
+
+        existing_table = existing_table.append_column(
+            column,
+            pa.nulls(
+                existing_table.num_rows,
+                type=field.type
+            )
+        )
+
+        print(
+            f"Schema evolution: added {column} "
+            "with NULL values for legacy records"
+        )
+
+    # Reject unexpected type changes
+    for field in incoming_schema:
+
+        existing_type = (
+            existing_table.schema.field(field.name).type
+        )
+
+        if existing_type != field.type:
+
+            raise ValueError(
+                f"Incompatible type for {field.name}: "
+                f"{existing_type} != {field.type}"
+            )
+
+    return existing_table.select(
+        incoming_schema.names
+    ).cast(incoming_schema)
+
+
 def safe_incremental_write(
     table,
     output_path,
     business_key,
-    partition=None
+    partition=None,
+    allowed_new_columns=None,
+    preserve_on_replay=None
 ):
     """
-    Merge new records with existing curated records
-    and safely publish the combined dataset.
+    Merge incoming records with existing curated records.
 
-    Identical replays are ignored.
-    Conflicting records require an explicit update policy.
+    Supports:
+    - Historical record preservation
+    - Identical replay deduplication
+    - Controlled nullable schema evolution
+    - First ingestion timestamp preservation
+    - Conflicting record protection
+    - Safe snapshot publishing
     """
 
     output_path = Path(output_path)
 
+    allowed_new_columns = set(
+        allowed_new_columns or []
+    )
+
+    preserve_on_replay = set(
+        preserve_on_replay or []
+    )
+
     if business_key not in table.column_names:
+
         raise ValueError(
             f"Missing business key: {business_key}"
         )
 
     if partition and partition not in table.column_names:
+
         raise ValueError(
             f"Missing partition column: {partition}"
+        )
+
+    # Validate replay preservation configuration
+    if not preserve_on_replay.issubset(
+        set(table.column_names)
+    ):
+
+        raise ValueError(
+            "Replay preservation contains unknown columns"
+        )
+
+    protected_columns = {business_key}
+
+    if partition:
+
+        protected_columns.add(partition)
+
+    if preserve_on_replay.intersection(
+        protected_columns
+    ):
+
+        raise ValueError(
+            "Business keys and partition columns "
+            "cannot be ignored during replay"
         )
 
     incoming_rows = table.to_pylist()
@@ -173,19 +322,16 @@ def safe_incremental_write(
                     str(output_path)
                 )
 
-            if set(existing_table.column_names) != set(
-                table.column_names
-            ):
-                raise ValueError(
-                    "Existing curated schema does not "
-                    "match incoming schema"
-                )
+            # Controlled schema compatibility
+            existing_table = align_existing_schema(
+                existing_table,
+                table.schema,
+                allowed_new_columns
+            )
 
-            existing_table = existing_table.select(
-                table.column_names
-            ).cast(table.schema)
-
-            existing_rows = existing_table.to_pylist()
+            existing_rows = (
+                existing_table.to_pylist()
+            )
 
     # 2. Index existing records
     merged_records = {}
@@ -195,11 +341,13 @@ def safe_incremental_write(
         key = row[business_key]
 
         if key is None or key == "":
+
             raise ValueError(
                 "Existing record has an invalid key"
             )
 
         if key in merged_records:
+
             raise ValueError(
                 f"Duplicate existing key: {key}"
             )
@@ -215,16 +363,32 @@ def safe_incremental_write(
         key = row[business_key]
 
         if key is None or key == "":
+
             raise ValueError(
                 "Incoming record has an invalid key"
             )
 
+        # Insert previously unseen records
         if key not in merged_records:
 
             merged_records[key] = row
             inserted_count += 1
 
-        elif merged_records[key] == row:
+            continue
+
+        existing_row = merged_records[key]
+
+        # Preserve approved metadata during replay
+        comparable_row = dict(row)
+
+        for column in preserve_on_replay:
+
+            comparable_row[column] = (
+                existing_row[column]
+            )
+
+        # Identical business event replay
+        if existing_row == comparable_row:
 
             replayed_count += 1
 
@@ -257,8 +421,15 @@ def safe_incremental_write(
     })
 
     print("\n===== INCREMENTAL WRITE SUMMARY =====")
-    print(f"Existing records: {len(existing_rows)}")
-    print(f"Incoming records: {len(incoming_rows)}")
+
+    print(
+        f"Existing records: {len(existing_rows)}"
+    )
+
+    print(
+        f"Incoming records: {len(incoming_rows)}"
+    )
+
     print(f"Inserted records: {inserted_count}")
     print(f"Replayed records: {replayed_count}")
     print(f"Final records: {merged_table.num_rows}")
