@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-28T07:39:50+00:00",
+  "region": "ap-south-1",
+  "services": [
+    {
+      "Service": "AWS STS / IAM",
+      "Status": "PASS",
+      "Details": "arn:aws:iam::ACCOUNT_ID:user/metromart-analytics-user"
+    },
+    {
+      "Service": "Amazon S3",
+      "Status": "PASS",
+      "Details": "Curated list allowed; 0 Parquet objects found"
+    },
+    {
+      "Service": "AWS Glue Catalog",
+      "Status": "PASS",
+      "Details": "metromart_catalog \u00b7 0 registered tables"
+    },
+    {
+      "Service": "Amazon Athena",
+      "Status": "PASS",
+      "Details": "Workgroup primary enabled (query execution tested separately)"
+    },
+    {
+      "Service": "Amazon CloudWatch",
+      "Status": "PASS",
+      "Details": "Metric discovery allowed \u00b7 25 metric descriptors on first page"
+    }
+  ],
+  "registered_tables": [],
+  "parquet_observed": false,
+  "query_history": [
+    {
+      "Analysis": "Athena smoke test",
+      "Status": "SUCCEEDED",
+      "Time (UTC)": "2026-12-28T07:41:51+00:00",
+      "Rows": 1,
+      "Scanned bytes": 0,
+      "Execution ms": 267,
+      "Query ID": "a429f259-5077-4cca-8e10-be0b4ce34308"
+    }
+  ]
+}
