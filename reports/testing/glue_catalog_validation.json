@@ -1,0 +1,13 @@
+{
+  "test": "AWS Glue Catalog Connectivity",
+  "execution_mode": "AWS",
+  "timestamp": "2026-12-28T07:19:14.952793+00:00",
+  "database": "metromart_catalog",
+  "location": "s3://metromart-day7-deekshith-data-lake/curated/",
+  "registered_tables": 0,
+  "database_connectivity": "PASS",
+  "table_discovery": "PASS",
+  "table_registration": "PENDING",
+  "partition_registration": "PENDING",
+  "status": "PASS"
+}
